@@ -18,6 +18,9 @@ Changes from upstream:
    `Edit with Notepad++` command is registered.
 2. `NppShell.vcxproj` no longer runs `makeappx` after build, because no MSIX is
    packaged.
+3. `Installer.cpp` moves a loaded DLL to a temporary name in the same directory
+   instead of `%TEMP%`. This keeps upgrades working when Notepad++ is installed
+   on a different drive than the user's temp directory.
 
 The classic menu works on Windows 10 and Windows 11. On Windows 11 it may appear
 under **Show more options** rather than the top-level context menu, because the

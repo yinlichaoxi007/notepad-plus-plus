@@ -140,20 +140,16 @@ HRESULT MoveFileToTempAndScheduleDeletion(const wstring& filePath, bool moveToTe
         return S_OK;
     }
 
-    wstring tempPath(MAX_PATH, L'\0');
-    wstring tempFileName(MAX_PATH, L'\0');
+    wstring tempFileName;
 
     BOOL moveResult;
 
     if (moveToTempDirectory)
     {
-        // First we get the path to the temporary directory.
-        GetTempPath(MAX_PATH, &tempPath[0]);
-
-        // Then we get a temporary filename in the temporary directory.
-        GetTempFileName(tempPath.c_str(), L"tempFileName", 0, &tempFileName[0]);
-
-        // Move the file into the temp directory - it can be moved even when it is loaded into memory and locked.
+        // Move the loaded DLL to a temporary name in the same directory.
+        // A cross-volume move to %TEMP% fails while Explorer has the DLL
+        // loaded; a same-volume rename succeeds and can be cleaned on reboot.
+        tempFileName = filePath + L".old." + std::to_wstring(GetCurrentProcessId());
         moveResult = MoveFileEx(filePath.c_str(), tempFileName.c_str(), MOVEFILE_REPLACE_EXISTING);
 
         if (!moveResult)
@@ -161,7 +157,7 @@ HRESULT MoveFileToTempAndScheduleDeletion(const wstring& filePath, bool moveToTe
             return S_FALSE;
         }
 
-        // Schedule it to be deleted from the temp directory on the next reboot.
+        // Schedule it to be deleted on the next reboot.
         moveResult = MoveFileExW(tempFileName.c_str(), NULL, MOVEFILE_DELAY_UNTIL_REBOOT);
     }
     else

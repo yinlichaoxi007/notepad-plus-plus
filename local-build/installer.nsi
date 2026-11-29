@@ -85,11 +85,20 @@ Section "Notepad++ Local (required)" SEC_MAIN
   SectionIn RO
 
   ; Remove an older shell extension registration before upgrading; the
-  ; optional context-menu section re-registers it if selected.
+  ; optional context-menu section re-registers it if selected. Explorer may
+  ; still hold the old DLL loaded, so move it to a side name first. A
+  ; same-volume rename works even when the DLL is loaded; a cross-volume
+  ; move to %TEMP% does not.
   IfFileExists "$INSTDIR\contextMenu\NppShell.dll" 0 noOldContextMenu
   ${DisableX64FSRedirection}
   ExecWait '"$WINDIR\System32\regsvr32.exe" /u /s "$INSTDIR\contextMenu\NppShell.dll"'
+  Delete /REBOOTOK "$INSTDIR\contextMenu\NppShell.dll.old"
+  ClearErrors
+  Rename "$INSTDIR\contextMenu\NppShell.dll" "$INSTDIR\contextMenu\NppShell.dll.old"
+  IfErrors 0 oldContextMenuMoved
   ExecWait '"$WINDIR\System32\rundll32.exe" "$INSTDIR\contextMenu\NppShell.dll",CleanupDll'
+oldContextMenuMoved:
+  Delete /REBOOTOK "$INSTDIR\contextMenu\NppShell.dll.old"
   ${EnableX64FSRedirection}
 noOldContextMenu:
 
@@ -167,6 +176,8 @@ Section "Uninstall"
   ExecWait '"$WINDIR\System32\rundll32.exe" "$INSTDIR\contextMenu\NppShell.dll",CleanupDll'
   ${EnableX64FSRedirection}
 noContextUnregister:
+
+  Delete /REBOOTOK "$INSTDIR\contextMenu\NppShell.dll.old"
 
   DeleteRegKey HKLM "Software\Classes\*\shell\ANotepad++64"
   DeleteRegKey HKLM "Software\Classes\*\shellex\ContextMenuHandlers\ANotepad++64"
