@@ -46,10 +46,20 @@ git switch clean
 
 ## 发布
 
-建议每个版本打 tag，例如 `v8.8.9-clean.1`，然后把以下两个文件上传到 GitHub Release：
+打 tag 即可自动构建并发布：
 
-- `dist\Notepad++-local-x64.zip`
-- `dist\SHA256.txt`
+```powershell
+git tag -a v8.9.9.1-clean.1 -m "Notepad++ local clean build 8.9.9.1"
+git push origin v8.9.9.1-clean.1
+```
+
+GitHub Actions 的 `Clean build release` 工作流会：
+
+1. 在 `windows-latest` 上编译 x64 Release；
+2. 生成 `dist\Notepad++-local-x64.zip` 和 `dist\SHA256.txt`；
+3. 创建或更新同名 GitHub Release，并上传这两个文件。
+
+也可以在 Actions 页面手动运行该工作流，只构建并上传 artifact，不创建 Release。上游自带的 `CI_build` 已限制为只在 `master` 分支运行，不会在 `clean` 或 tag 上重复构建。
 
 ## 更新已安装的 portable 版本
 
