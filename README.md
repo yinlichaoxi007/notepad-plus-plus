@@ -1,50 +1,39 @@
-What is Notepad++ ?
-===================
+# Notepad++ local clean build
 
-[![GitHub release](https://img.shields.io/github/release/notepad-plus-plus/notepad-plus-plus.svg)](../../releases/latest)&nbsp;&nbsp;&nbsp;&nbsp;[![Build Status](https://img.shields.io/github/actions/workflow/status/notepad-plus-plus/notepad-plus-plus/CI_build.yml)](https://github.com/notepad-plus-plus/notepad-plus-plus/actions/workflows/CI_build.yml)
-&nbsp;&nbsp;&nbsp;&nbsp;[![Join the discussions at https://community.notepad-plus-plus.org/](https://notepad-plus-plus.org/assets/images/NppCommunityBadge.svg)](https://community.notepad-plus-plus.org/)
+Notepad++ 上游 GPLv3 源码的非官方干净构建。这个 fork 与 Notepad++ 官方项目无隶属关系。
 
-Notepad++ is a free (free as in both "free speech" and "free beer") source code
-editor and Notepad replacement that supports several programming languages and
-natural languages. Running in the MS Windows environment, its use is governed by
-[GPL License](LICENSE).
+[![Clean build release](https://github.com/yinlichaoxi007/notepad-plus-plus/actions/workflows/clean-release.yml/badge.svg?branch=clean)](https://github.com/yinlichaoxi007/notepad-plus-plus/actions/workflows/clean-release.yml)
 
-See the [Notepad++ official site](https://notepad-plus-plus.org/) for more information.
+- 默认分支：`clean`
+- 最新发布：[Releases](https://github.com/yinlichaoxi007/notepad-plus-plus/releases)
+- 上游源码：[notepad-plus-plus/notepad-plus-plus](https://github.com/notepad-plus-plus/notepad-plus-plus)
+- 许可证：[GNU General Public License v3](LICENSE)
 
+## 构建内容
 
-Notepad++ GPG Release Key
--------------------------
-_Since the release of version 7.6.5 Notepad++ is signed using GPG with the following key:_
+- 基于上游源码编译的 x64 便携版；
+- 移除 About 对话框中的外部链接调用，并清理相关历史注释；
+- 用中性说明替换上游 `change.log` / `readme.txt`；
+- 禁用自动更新，不打包 `updater\gup.exe`；
+- 不改编辑器核心的编码、语法高亮、大文件处理和插件 API。
 
-- **Signer:** Notepad++
-- **E-mail:** don.h@free.fr
-- **Key ID:** 0x8D84F46E
-- **Key fingerprint:** 14BC E436 2749 B2B5 1F8C 7122 6C42 9F1D 8D84 F46E
-- **Key type:** RSA 4096/4096
-- **Created:** 2019-03-11
-- **Expires:** 2027-03-13
+## 构建与维护
 
-https://github.com/notepad-plus-plus/notepad-plus-plus/blob/master/nppGpgPub.asc
+完整说明见 [`local-build/README.md`](local-build/README.md)。
 
+```powershell
+# 同步上游并重建
+.\local-build\sync-upstream.ps1
 
-Supported OS
-------------
+# 只构建
+.\local-build\build-clean.ps1
 
-All the Windows systems still supported by Microsoft are supported by Notepad++. However, not all Notepad++ users can or want to use the newest system. Here is the [Supported systems information](SUPPORTED_SYSTEM.md) you may need in case you are one of them.
+# 更新已安装的便携版
+.\local-build\update.ps1 -InstallDir 'D:\Apps\Notepad++-local-x64'
+```
 
+打 tag（例如 `v8.9.9.1-clean.1`）会触发 `Clean build release` 工作流，自动构建并上传 zip 和 SHA256 到 GitHub Release。
 
+## 说明
 
-
-Build Notepad++
----------------
-
-Please follow [build guide](BUILD.md) to build Notepad++ from source.
-
-
-Contribution
-------------
-
-Contributions are welcome. Be mindful of our [Contribution Rules](CONTRIBUTING.md) to increase the likelihood of your contribution getting accepted.
-
-[Notepad++ Contributors](https://github.com/notepad-plus-plus/notepad-plus-plus/graphs/contributors)
-
+这是非官方构建。再分发时请保留 GPLv3 `LICENSE` 和对应源码。
