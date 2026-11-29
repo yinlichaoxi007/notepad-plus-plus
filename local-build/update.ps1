@@ -32,6 +32,13 @@ try {
     $release = Get-Release
 }
 catch {
+    $status = $null
+    if ($_.Exception.Response -and $_.Exception.Response.StatusCode) {
+        $status = [int]$_.Exception.Response.StatusCode
+    }
+    if ($status -eq 404) {
+        throw "No published release found for $Repo. Create a GitHub Release with $AssetName and $HashAssetName first."
+    }
     throw "Could not read GitHub releases for $Repo. Check the repo name, network, or token. $($_.Exception.Message)"
 }
 
