@@ -1,0 +1,9 @@
+packages/
+x64/
+ARM64/
+Win32/
+*.user
+*.pdb
+*.lib
+*.exp
+*.msix

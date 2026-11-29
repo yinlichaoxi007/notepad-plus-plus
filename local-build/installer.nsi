@@ -1,5 +1,5 @@
 ; Unofficial Notepad++ local clean build installer.
-; Per-user install, no admin prompt. GPLv3.
+; All-users install under Program Files, admin required. GPLv3.
 
 !include "MUI2.nsh"
 !include "FileFunc.nsh"
@@ -13,12 +13,13 @@
 !define APPEXE "notepad++.exe"
 !define REG_KEY "Software\Notepad++Local"
 !define UNINST_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\Notepad++Local"
+!define CONTEXT_CLSID "{B298D29A-A6ED-11DE-BA8C-A68E55D89593}"
 
 Name "${APPNAME} ${APPVERSION}"
 OutFile "..\dist\Notepad++-local-x64-setup.exe"
-InstallDir "$LOCALAPPDATA\Programs\Notepad++ Local"
-InstallDirRegKey HKCU "${REG_KEY}" "InstallDir"
-RequestExecutionLevel user
+InstallDir "$PROGRAMFILES64\Notepad++ Local"
+InstallDirRegKey HKLM "${REG_KEY}" "InstallDir"
+RequestExecutionLevel admin
 Unicode true
 SetCompressor /SOLID lzma
 ManifestDPIAware true
@@ -42,7 +43,7 @@ BrandingText "Unofficial local clean build"
 !insertmacro MUI_UNPAGE_CONFIRM
 !insertmacro MUI_UNPAGE_INSTFILES
 
-!define MUI_LANGDLL_REGISTRY_ROOT "HKCU"
+!define MUI_LANGDLL_REGISTRY_ROOT "HKLM"
 !define MUI_LANGDLL_REGISTRY_KEY "${REG_KEY}"
 !define MUI_LANGDLL_REGISTRY_VALUENAME "InstallerLanguage"
 !insertmacro MUI_LANGUAGE "SimpChinese"
@@ -57,40 +58,64 @@ VIAddVersionKey "FileVersion" "${APPVERSION}"
 VIAddVersionKey "ProductVersion" "${APPVERSION}"
 
 Function .onInit
-  !insertmacro MUI_LANGDLL_DISPLAY
-  SetShellVarContext current
+  SetShellVarContext all
+
   ${If} ${RunningX64}
     SetRegView 64
+  ${Else}
+    MessageBox MB_ICONSTOP "This build is x64 only and cannot be installed on 32-bit Windows."
+    Abort
   ${EndIf}
+
+  !insertmacro MUI_LANGDLL_DISPLAY
 FunctionEnd
 
 Function un.onInit
-  SetShellVarContext current
+  SetShellVarContext all
+
   ${If} ${RunningX64}
     SetRegView 64
+  ${Else}
+    MessageBox MB_ICONSTOP "This build is x64 only and cannot be uninstalled on 32-bit Windows."
+    Abort
   ${EndIf}
 FunctionEnd
 
 Section "Notepad++ Local (required)" SEC_MAIN
   SectionIn RO
+
+  ; If an older shell extension is loaded by Explorer, move it aside first.
+  IfFileExists "$INSTDIR\contextMenu\NppShell.dll" 0 noOldContextMenu
+  ${DisableX64FSRedirection}
+  ExecWait '"$WINDIR\System32\rundll32.exe" "$INSTDIR\contextMenu\NppShell.dll",CleanupDll'
+  ${EnableX64FSRedirection}
+noOldContextMenu:
+
   SetOutPath "$INSTDIR"
   File /r "..\dist\installer-stage\*.*"
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
 
-  WriteRegStr HKCU "${REG_KEY}" "InstallDir" "$INSTDIR"
-  WriteRegStr HKCU "${REG_KEY}" "Version" "${APPVERSION}"
+  ; Register the classic Explorer "Edit with Notepad++" command.
+  IfFileExists "$INSTDIR\contextMenu\NppShell.dll" 0 noContextRegister
+  ${DisableX64FSRedirection}
+  ExecWait '"$WINDIR\System32\regsvr32.exe" /s "$INSTDIR\contextMenu\NppShell.dll"'
+  ${EnableX64FSRedirection}
+noContextRegister:
 
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayName" "${APPNAME}"
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayVersion" "${APPVERSION}"
-  WriteRegStr HKCU "${UNINST_KEY}" "Publisher" "Local clean build"
-  WriteRegStr HKCU "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
-  WriteRegStr HKCU "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${APPEXE},0"
-  WriteRegStr HKCU "${UNINST_KEY}" "URLInfoAbout" "https://github.com/yinlichaoxi007/notepad-plus-plus/releases"
-  WriteRegStr HKCU "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
-  WriteRegStr HKCU "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
-  WriteRegDWORD HKCU "${UNINST_KEY}" "NoModify" 1
-  WriteRegDWORD HKCU "${UNINST_KEY}" "NoRepair" 1
+  WriteRegStr HKLM "${REG_KEY}" "InstallDir" "$INSTDIR"
+  WriteRegStr HKLM "${REG_KEY}" "Version" "${APPVERSION}"
+
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayName" "${APPNAME}"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayVersion" "${APPVERSION}"
+  WriteRegStr HKLM "${UNINST_KEY}" "Publisher" "Local clean build"
+  WriteRegStr HKLM "${UNINST_KEY}" "InstallLocation" "$INSTDIR"
+  WriteRegStr HKLM "${UNINST_KEY}" "DisplayIcon" "$INSTDIR\${APPEXE},0"
+  WriteRegStr HKLM "${UNINST_KEY}" "URLInfoAbout" "https://github.com/yinlichaoxi007/notepad-plus-plus/releases"
+  WriteRegStr HKLM "${UNINST_KEY}" "UninstallString" '"$INSTDIR\uninstall.exe"'
+  WriteRegStr HKLM "${UNINST_KEY}" "QuietUninstallString" '"$INSTDIR\uninstall.exe" /S'
+  WriteRegDWORD HKLM "${UNINST_KEY}" "NoModify" 1
+  WriteRegDWORD HKLM "${UNINST_KEY}" "NoRepair" 1
 
   CreateDirectory "$SMPROGRAMS\Notepad++ Local"
   CreateShortCut "$SMPROGRAMS\Notepad++ Local\Notepad++ Local.lnk" "$INSTDIR\${APPEXE}"
@@ -107,10 +132,21 @@ Section "Uninstall"
   Delete "$SMPROGRAMS\Notepad++ Local\Uninstall Notepad++ Local.lnk"
   RMDir "$SMPROGRAMS\Notepad++ Local"
 
+  IfFileExists "$INSTDIR\contextMenu\NppShell.dll" 0 noContextUnregister
+  ${DisableX64FSRedirection}
+  ExecWait '"$WINDIR\System32\regsvr32.exe" /u /s "$INSTDIR\contextMenu\NppShell.dll"'
+  ExecWait '"$WINDIR\System32\rundll32.exe" "$INSTDIR\contextMenu\NppShell.dll",CleanupDll'
+  ${EnableX64FSRedirection}
+noContextUnregister:
+
+  DeleteRegKey HKLM "Software\Classes\*\shell\ANotepad++64"
+  DeleteRegKey HKLM "Software\Classes\*\shellex\ContextMenuHandlers\ANotepad++64"
+  DeleteRegKey HKLM "Software\Classes\CLSID\${CONTEXT_CLSID}"
+
   RMDir /r "$INSTDIR"
 
-  DeleteRegKey HKCU "${REG_KEY}"
-  DeleteRegKey HKCU "${UNINST_KEY}"
+  DeleteRegKey HKLM "${REG_KEY}"
+  DeleteRegKey HKLM "${UNINST_KEY}"
 SectionEnd
 
 Function LaunchNpp
@@ -118,6 +154,6 @@ Function LaunchNpp
 FunctionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_MAIN} "Notepad++ local clean build (required)."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_MAIN} "Notepad++ local clean build, including the Explorer context menu (required)."
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC_DESKTOP} "Create a desktop shortcut."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

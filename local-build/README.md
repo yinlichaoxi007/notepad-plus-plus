@@ -37,14 +37,17 @@ git switch clean
 
 输出：
 
-- `dist\Notepad++-local-x64-setup.exe` — 当前用户安装包
+- `dist\Notepad++-local-x64-setup.exe` — Windows 安装包
 - `dist\SHA256.txt` — 同时包含 zip 与安装包的 SHA256
+
+安装包会把 `local-build\context-menu\nppShell` 编译成 x64 的 `contextMenu\NppShell.dll` 并注册右键菜单；没有打包 Windows 11 的 MSIX 稀疏包。
 
 安装包特性：
 
-- 安装到 `%LOCALAPPDATA%\Programs\Notepad++ Local`，不需要管理员权限；
+- 安装到 `C:\Program Files\Notepad++ Local`，所有用户可用，需要管理员权限；
 - 安装版不包含 `doLocalConf.xml`，设置保存在 `%APPDATA%\Notepad++`，卸载时保留；
 - 便携版仍使用目录内配置，两者互不影响；
+- 安装时注册资源管理器右键菜单 `Edit with Notepad++`；Windows 11 上可能在“显示更多选项”里；
 - 安装器未做代码签名，Windows SmartScreen 可能提示。
 
 ## 同步上游

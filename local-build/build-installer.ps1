@@ -66,6 +66,13 @@ if (-not (Test-Path -LiteralPath (Join-Path $stage 'disableNppAutoUpdate.xml')))
     throw 'disableNppAutoUpdate.xml is missing from the portable build.'
 }
 
+Write-Host 'Building Explorer context menu DLL ...'
+$contextMenuDir = Join-Path $stage 'contextMenu'
+& (Join-Path $PSScriptRoot 'build-context-menu.ps1') -RepoRoot $RepoRoot -OutputDir $contextMenuDir
+if (-not (Test-Path -LiteralPath (Join-Path $contextMenuDir 'NppShell.dll'))) {
+    throw 'NppShell.dll was not produced for the installer.'
+}
+
 $nsi = Join-Path $PSScriptRoot 'installer.nsi'
 Write-Host "Building installer for $version ..."
 & $makensis /V2 "/DAPPVERSION=$version" $nsi

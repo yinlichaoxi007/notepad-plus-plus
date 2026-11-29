@@ -66,7 +66,7 @@ jobs:
           else {
             gh release create $tag $zip $setup $sha `
               --title "Notepad++ local clean build $tag" `
-              --notes "Unofficial GPLv3 build from the clean branch. Portable x64 and per-user installer; auto-update disabled; verify SHA256.txt before use. The installer is unsigned, so Windows SmartScreen may warn."
+              --notes "Unofficial GPLv3 build from the clean branch. Portable x64 and all-users installer with Explorer context menu; auto-update disabled; verify SHA256.txt before use. The installer is unsigned, so Windows SmartScreen may warn."
           }
 
           if ($LASTEXITCODE -ne 0) {
