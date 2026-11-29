@@ -64,7 +64,7 @@ jobs:
             gh release upload $tag $zip $setup $sha --clobber
           }
           else {
-            $notes = "非官方 GPLv3 干净构建。`n`n- 便携版 x64：解压即用，配置保存在程序目录。`n- 安装版：所有用户安装到 ``C:\Program Files\Notepad++ Local``，需要管理员权限；配置保存在 ``%APPDATA%\Notepad++``。`n- 已移除 About 外部链接和上游发布说明，禁用自动更新。`n- 安装包内置资源管理器右键菜单 ``Edit with Notepad++``；Windows 11 上可能位于“显示更多选项”。`n- 安装器未签名，SmartScreen 可能提示；下载后请核对 ``SHA256.txt``。"
+            $notes = "非官方 GPLv3 干净构建。`n`n- 便携版 x64：解压即用，配置保存在程序目录。`n- 安装版：所有用户安装到 ``C:\Program Files\Notepad++ Local``，需要管理员权限；配置保存在 ``%APPDATA%\Notepad++``。`n- 已移除 About 外部链接和上游发布说明，禁用自动更新。`n- 组件页可勾选：资源管理器右键菜单（默认勾选）、自动补全、函数列表、本地化、主题、用户定义语言、桌面快捷方式。`n- 右键菜单为经典菜单，Windows 11 上可能位于“显示更多选项”。`n- 安装器未签名，SmartScreen 可能提示；下载后请核对 ``SHA256.txt``。"
             gh release create $tag $zip $setup $sha `
               --title "Notepad++ 本地干净构建 $tag" `
               --notes $notes

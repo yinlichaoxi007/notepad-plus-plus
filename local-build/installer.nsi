@@ -84,24 +84,19 @@ FunctionEnd
 Section "Notepad++ Local (required)" SEC_MAIN
   SectionIn RO
 
-  ; If an older shell extension is loaded by Explorer, move it aside first.
+  ; Remove an older shell extension registration before upgrading; the
+  ; optional context-menu section re-registers it if selected.
   IfFileExists "$INSTDIR\contextMenu\NppShell.dll" 0 noOldContextMenu
   ${DisableX64FSRedirection}
+  ExecWait '"$WINDIR\System32\regsvr32.exe" /u /s "$INSTDIR\contextMenu\NppShell.dll"'
   ExecWait '"$WINDIR\System32\rundll32.exe" "$INSTDIR\contextMenu\NppShell.dll",CleanupDll'
   ${EnableX64FSRedirection}
 noOldContextMenu:
 
   SetOutPath "$INSTDIR"
-  File /r "..\dist\installer-stage\*.*"
+  File /r "..\dist\installer-stage\core\*.*"
 
   WriteUninstaller "$INSTDIR\uninstall.exe"
-
-  ; Register the classic Explorer "Edit with Notepad++" command.
-  IfFileExists "$INSTDIR\contextMenu\NppShell.dll" 0 noContextRegister
-  ${DisableX64FSRedirection}
-  ExecWait '"$WINDIR\System32\regsvr32.exe" /s "$INSTDIR\contextMenu\NppShell.dll"'
-  ${EnableX64FSRedirection}
-noContextRegister:
 
   WriteRegStr HKLM "${REG_KEY}" "InstallDir" "$INSTDIR"
   WriteRegStr HKLM "${REG_KEY}" "Version" "${APPVERSION}"
@@ -120,6 +115,40 @@ noContextRegister:
   CreateDirectory "$SMPROGRAMS\Notepad++ Local"
   CreateShortCut "$SMPROGRAMS\Notepad++ Local\Notepad++ Local.lnk" "$INSTDIR\${APPEXE}"
   CreateShortCut "$SMPROGRAMS\Notepad++ Local\Uninstall Notepad++ Local.lnk" "$INSTDIR\uninstall.exe"
+SectionEnd
+
+Section "Explorer context menu" SEC_CONTEXT
+  SetOutPath "$INSTDIR\contextMenu"
+  File "..\dist\installer-stage\components\contextMenu\NppShell.dll"
+
+  ${DisableX64FSRedirection}
+  ExecWait '"$WINDIR\System32\regsvr32.exe" /s "$INSTDIR\contextMenu\NppShell.dll"'
+  ${EnableX64FSRedirection}
+SectionEnd
+
+Section "Auto-completion" SEC_AUTOCOMPLETION
+  SetOutPath "$INSTDIR\autoCompletion"
+  File /r "..\dist\installer-stage\components\autoCompletion\*.*"
+SectionEnd
+
+Section "Function list" SEC_FUNCTIONLIST
+  SetOutPath "$INSTDIR\functionList"
+  File /r "..\dist\installer-stage\components\functionList\*.*"
+SectionEnd
+
+Section "Localization" SEC_LOCALIZATION
+  SetOutPath "$INSTDIR\localization"
+  File /r "..\dist\installer-stage\components\localization\*.*"
+SectionEnd
+
+Section "Themes" SEC_THEMES
+  SetOutPath "$INSTDIR\themes"
+  File /r "..\dist\installer-stage\components\themes\*.*"
+SectionEnd
+
+Section "User defined languages" SEC_USERDEF
+  SetOutPath "$INSTDIR\userDefineLangs"
+  File /r "..\dist\installer-stage\components\userDefineLangs\*.*"
 SectionEnd
 
 Section "Desktop shortcut" SEC_DESKTOP
@@ -154,6 +183,12 @@ Function LaunchNpp
 FunctionEnd
 
 !insertmacro MUI_FUNCTION_DESCRIPTION_BEGIN
-  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_MAIN} "Notepad++ local clean build, including the Explorer context menu (required)."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_MAIN} "Notepad++ local clean build core files (required)."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_CONTEXT} "Add Edit with Notepad++ to the Explorer context menu."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_AUTOCOMPLETION} "Install API files used by auto-completion (Ctrl+Space)."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_FUNCTIONLIST} "Install function-list definitions for the Function List panel."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_LOCALIZATION} "Install Notepad++ interface language files."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_THEMES} "Install the bundled color themes."
+  !insertmacro MUI_DESCRIPTION_TEXT ${SEC_USERDEF} "Install bundled user-defined language definitions."
   !insertmacro MUI_DESCRIPTION_TEXT ${SEC_DESKTOP} "Create a desktop shortcut."
 !insertmacro MUI_FUNCTION_DESCRIPTION_END

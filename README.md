@@ -11,9 +11,9 @@ Notepad++ 上游 GPLv3 源码的非官方干净构建。这个 fork 与 Notepad+
 
 ## 构建内容
 
-- 基于上游源码编译的 x64 便携版和当前用户安装包；
+- 基于上游源码编译的 x64 便携版和所有用户安装包；
 - 移除 About 对话框中的外部链接调用，并清理相关历史注释；
-- 安装包内置经典资源管理器右键菜单（`NppShell`，GPLv3）；不包含未签名的 Windows 11 MSIX 稀疏包；
+- 安装包可选安装经典资源管理器右键菜单（默认勾选，`NppShell`，GPLv3）；不包含未签名的 Windows 11 MSIX 稀疏包；
 - 用中性说明替换上游 `change.log` / `readme.txt`；
 - 禁用自动更新，不打包 `updater\gup.exe`；
 - 不改编辑器核心的编码、语法高亮、大文件处理和插件 API。
@@ -38,7 +38,7 @@ Notepad++ 上游 GPLv3 源码的非官方干净构建。这个 fork 与 Notepad+
 
 打 tag（例如 `v8.9.9.1-clean.1`）会触发 `Clean build release` 工作流，自动构建并上传便携 zip、安装包和 SHA256 到 GitHub Release。
 
-安装包按所有用户安装到 `C:\Program Files\Notepad++ Local`，需要管理员权限；安装版设置保存在 `%APPDATA%\Notepad++`。安装器会注册资源管理器右键菜单 `Edit with Notepad++`；Windows 11 上可能在“显示更多选项”里。安装器未签名，Windows SmartScreen 可能提示。
+安装包按所有用户安装到 `C:\Program Files\Notepad++ Local`，需要管理员权限；安装版设置保存在 `%APPDATA%\Notepad++`。组件页可选右键菜单、自动补全、函数列表、本地化、主题、用户定义语言和桌面快捷方式，其中右键菜单默认勾选；Windows 11 上右键菜单可能在“显示更多选项”里。安装器未签名，Windows SmartScreen 可能提示。
 
 ## 说明
 

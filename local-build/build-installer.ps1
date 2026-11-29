@@ -55,19 +55,44 @@ $makensis = Find-Makensis $Makensis
 if (Test-Path -LiteralPath $stage) {
     Remove-Item -LiteralPath $stage -Recurse -Force
 }
-Copy-Item -LiteralPath $dist -Destination $stage -Recurse -Force
+$coreDir = Join-Path $stage 'core'
+$componentsDir = Join-Path $stage 'components'
+New-Item -ItemType Directory -Path $coreDir -Force | Out-Null
+New-Item -ItemType Directory -Path $componentsDir -Force | Out-Null
 
-# Installed builds use %APPDATA%\Notepad++ for settings, not the install dir.
-$doLocal = Join-Path $stage 'doLocalConf.xml'
-if (Test-Path -LiteralPath $doLocal) {
-    Remove-Item -LiteralPath $doLocal -Force
+# Main files are always installed. Optional components are kept separate so
+# the installer can expose them as checkboxes.
+$coreFiles = @(
+    'notepad++.exe',
+    'langs.model.xml',
+    'stylers.model.xml',
+    'LICENSE',
+    'disableNppAutoUpdate.xml',
+    'change.log',
+    'readme.txt',
+    'BUILD-INFO.txt'
+)
+foreach ($name in $coreFiles) {
+    $source = Join-Path $dist $name
+    if (-not (Test-Path -LiteralPath $source)) {
+        throw "Required installer file is missing: $source"
+    }
+    Copy-Item -LiteralPath $source -Destination $coreDir -Force
 }
-if (-not (Test-Path -LiteralPath (Join-Path $stage 'disableNppAutoUpdate.xml'))) {
-    throw 'disableNppAutoUpdate.xml is missing from the portable build.'
+
+$componentDirs = @('autoCompletion', 'functionList', 'localization', 'themes', 'userDefineLangs')
+foreach ($name in $componentDirs) {
+    $source = Join-Path $dist $name
+    if (-not (Test-Path -LiteralPath $source)) {
+        throw "Optional installer component is missing: $source"
+    }
+    $dest = Join-Path $componentsDir $name
+    New-Item -ItemType Directory -Path $dest -Force | Out-Null
+    Copy-Item -Path (Join-Path $source '*') -Destination $dest -Recurse -Force
 }
 
 Write-Host 'Building Explorer context menu DLL ...'
-$contextMenuDir = Join-Path $stage 'contextMenu'
+$contextMenuDir = Join-Path $componentsDir 'contextMenu'
 & (Join-Path $PSScriptRoot 'build-context-menu.ps1') -RepoRoot $RepoRoot -OutputDir $contextMenuDir
 if (-not (Test-Path -LiteralPath (Join-Path $contextMenuDir 'NppShell.dll'))) {
     throw 'NppShell.dll was not produced for the installer.'
