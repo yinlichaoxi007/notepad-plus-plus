@@ -27,6 +27,26 @@ git switch clean
 
 构建脚本按自身位置解析仓库根目录；MSBuild 通过 `vswhere` 自动发现，也可以用 `-MsBuild <path>` 覆盖。
 
+## 安装包
+
+需要 NSIS（`makensis`）。先完成 portable 构建，再执行：
+
+```powershell
+.\local-build\build-installer.ps1
+```
+
+输出：
+
+- `dist\Notepad++-local-x64-setup.exe` — 当前用户安装包
+- `dist\SHA256.txt` — 同时包含 zip 与安装包的 SHA256
+
+安装包特性：
+
+- 安装到 `%LOCALAPPDATA%\Programs\Notepad++ Local`，不需要管理员权限；
+- 安装版不包含 `doLocalConf.xml`，设置保存在 `%APPDATA%\Notepad++`，卸载时保留；
+- 便携版仍使用目录内配置，两者互不影响；
+- 安装器未做代码签名，Windows SmartScreen 可能提示。
+
 ## 同步上游
 
 ```powershell
@@ -56,8 +76,8 @@ git push origin v8.9.9.1-clean.1
 GitHub Actions 的 `Clean build release` 工作流会：
 
 1. 在 `windows-latest` 上编译 x64 Release；
-2. 生成 `dist\Notepad++-local-x64.zip` 和 `dist\SHA256.txt`；
-3. 创建或更新同名 GitHub Release，并上传这两个文件。
+2. 生成 `dist\Notepad++-local-x64.zip`、`dist\Notepad++-local-x64-setup.exe` 和 `dist\SHA256.txt`；
+3. 创建或更新同名 GitHub Release，并上传这三个文件。
 
 也可以在 Actions 页面手动运行该工作流，只构建并上传 artifact，不创建 Release。上游自带的 `CI_build` 已限制为只在 `master` 分支运行，不会在 `clean` 或 tag 上重复构建。
 
